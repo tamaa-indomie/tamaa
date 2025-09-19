@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Online Saya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 1rem;
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .cart-modal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md py-4 sticky top-0 z-50">
+        <div class="container flex justify-between items-center">
+            <h1 class="text-3xl font-bold text-gray-900">Toko Kita</h1>
+            <nav>
+                <button id="cart-button" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300">
+                    Keranjang (<span id="cart-count">0</span>)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content - Product Grid -->
+    <main class="container my-8">
+        <section id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Product cards will be inserted here by JavaScript -->
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6">
+        <div class="container text-center text-sm">
+            <p>&copy; 2024 Toko Kita. Hak Cipta Dilindungi.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 hidden cart-modal opacity-0 scale-95">
+        <div class="bg-white rounded-xl shadow-2xl p-6 sm:p-8 w-11/12 sm:w-3/4 lg:w-1/2 xl:w-1/3 max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-900">Keranjang Belanja</h2>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700 text-3xl">&times;</button>
+            </div>
+            <div id="cart-items" class="flex-grow overflow-y-auto pr-4 -mr-4 space-y-4">
+                <!-- Cart items will be inserted here by JavaScript -->
+            </div>
+            <div class="mt-6 pt-4 border-t border-gray-200">
+                <div class="flex justify-between items-center text-lg font-bold mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total">Rp0</span>
+                </div>
+                <button id="checkout-button" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-300">
+                    Selesai Belanja
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Box -->
+    <div id="message-box" class="fixed bottom-8 right-8 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg hidden transition-all duration-300 ease-in-out transform scale-95 opacity-0">
+        Item ditambahkan ke keranjang!
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const products = [
+                {
+                    id: 1,
+                    name: 'Kemeja Pria Kasual',
+                    price: 250000,
+                    image: 'https://placehold.co/400x400/D1D5DB/FFFFFF?text=Kemeja',
+                    description: 'Kemeja pria kasual dengan bahan katun premium, nyaman dan stylish.'
+                },
+                {
+                    id: 2,
+                    name: 'Jam Tangan Sport',
+                    price: 500000,
+                    image: 'https://placehold.co/400x400/D1D5DB/FFFFFF?text=Jam+Tangan',
+                    description: 'Jam tangan sport tahan air dengan fitur lengkap.'
+                },
+                {
+                    id: 3,
+                    name: 'Celana Jeans Slim Fit',
+                    price: 350000,
+                    image: 'https://placehold.co/400x400/D1D5DB/FFFFFF?text=Celana+Jeans',
+                    description: 'Celana jeans slim fit yang elastis dan nyaman untuk aktivitas sehari-hari.'
+                },
+                {
+                    id: 4,
+                    name: 'Sepatu Lari Unisex',
+                    price: 750000,
+                    image: 'https://placehold.co/400x400/D1D5DB/FFFFFF?text=Sepatu+Lari',
+                    description: 'Sepatu lari ringan dan empuk, cocok untuk lari santai maupun maraton.'
+                },
+                {
+                    id: 5,
+                    name: 'Hoodie Oversized',
+                    price: 300000,
+                    image: 'https://placehold.co/400x400/D1D5DB/FFFFFF?text=Hoodie',
+                    description: 'Hoodie dengan potongan oversized, nyaman dan fashionable.'
+                },
+                {
+                    id: 6,
+                    name: 'Tas Selempang Kulit',
+                    price: 450000,
+                    image: 'https://placehold.co/400x400/D1D5DB/FFFFFF?text=Tas+Kulit',
+                    description: 'Tas selempang kecil dari kulit asli, praktis dan elegan.'
+                },
+                {
+                    id: 7,
+                    name: 'Topi Baseball',
+                    price: 100000,
+                    image: 'https://placehold.co/400x400/D1D5DB/FFFFFF?text=Topi',
+                    description: 'Topi baseball klasik dengan logo bordir, pelindung dari sinar matahari.'
+                },
+                {
+                    id: 8,
+                    name: 'Headphones Wireless',
+                    price: 800000,
+                    image: 'https://placehold.co/400x400/D1D5DB/FFFFFF?text=Headphones',
+                    description: 'Headphones wireless dengan kualitas suara jernih dan baterai tahan lama.'
+                }
+            ];
+
+            const productGrid = document.getElementById('product-grid');
+            const cartButton = document.getElementById('cart-button');
+            const cartModal = document.getElementById('cart-modal');
+            const closeModalButton = document.getElementById('close-modal');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartCountElement = document.getElementById('cart-count');
+            const cartTotalElement = document.getElementById('cart-total');
+            const checkoutButton = document.getElementById('checkout-button');
+            const messageBox = document.getElementById('message-box');
+
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+            // Function to show a message box
+            const showMessage = (message, type = 'success') => {
+                messageBox.textContent = message;
+                messageBox.classList.remove('hidden', 'bg-green-500', 'bg-red-500');
+                if (type === 'success') {
+                    messageBox.classList.add('bg-green-500');
+                } else {
+                    messageBox.classList.add('bg-red-500');
+                }
+                setTimeout(() => {
+                    messageBox.classList.add('scale-100', 'opacity-100');
+                }, 10); // Small delay to trigger transition
+                setTimeout(() => {
+                    messageBox.classList.remove('scale-100', 'opacity-100');
+                    messageBox.classList.add('scale-95', 'opacity-0');
+                    setTimeout(() => {
+                        messageBox.classList.add('hidden');
+                    }, 300); // Wait for transition to finish
+                }, 3000);
+            };
+
+            // Function to render products
+            function renderProducts() {
+                products.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card bg-white rounded-xl shadow-md overflow-hidden transform hover:scale-105 transition-transform duration-300 ease-in-out';
+                    productCard.innerHTML = `
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover object-center">
+                        <div class="p-4 sm:p-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">${product.name}</h3>
+                            <p class="text-gray-600 mb-4 text-sm">${product.description}</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-xl font-bold text-indigo-600">Rp${product.price.toLocaleString('id-ID')}</span>
+                                <button data-id="${product.id}" class="add-to-cart-btn bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition duration-300">
+                                    Tambah ke Keranjang
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    productGrid.appendChild(productCard);
+                });
+
+                document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const productId = parseInt(e.target.dataset.id);
+                        const product = products.find(p => p.id === productId);
+                        addToCart(product);
+                    });
+                });
+            }
+
+            // Function to add a product to the cart
+            function addToCart(product) {
+                const existingItem = cart.find(item => item.id === product.id);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ ...product, quantity: 1 });
+                }
+                updateCart();
+                showMessage('Barang berhasil ditambahkan!');
+            }
+
+            // Function to update the cart UI and localStorage
+            function updateCart() {
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartCount();
+                renderCartItems();
+            }
+
+            // Function to update the cart item count in the header
+            function updateCartCount() {
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartCountElement.textContent = totalItems;
+            }
+
+            // Function to render cart items in the modal
+            function renderCartItems() {
+                cartItemsContainer.innerHTML = '';
+                let total = 0;
+
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-center text-gray-500">Keranjang Anda kosong.</p>';
+                } else {
+                    cart.forEach(item => {
+                        const cartItemElement = document.createElement('div');
+                        cartItemElement.className = 'flex items-center gap-4 bg-gray-50 p-4 rounded-xl shadow-sm';
+                        cartItemElement.innerHTML = `
+                            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-lg">
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-gray-900">${item.name}</h4>
+                                <p class="text-sm text-gray-600">Rp${item.price.toLocaleString('id-ID')} x ${item.quantity}</p>
+                                <p class="font-semibold text-indigo-600">Rp${(item.price * item.quantity).toLocaleString('id-ID')}</p>
+                            </div>
+                            <button data-id="${item.id}" class="remove-from-cart-btn text-red-500 hover:text-red-700 text-lg">&times;</button>
+                        `;
+                        cartItemsContainer.appendChild(cartItemElement);
+                        total += item.price * item.quantity;
+                    });
+                }
+                cartTotalElement.textContent = `Rp${total.toLocaleString('id-ID')}`;
+
+                document.querySelectorAll('.remove-from-cart-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const productId = parseInt(e.target.dataset.id);
+                        removeFromCart(productId);
+                    });
+                });
+            }
+
+            // Function to remove a product from the cart
+            function removeFromCart(productId) {
+                cart = cart.filter(item => item.id !== productId);
+                updateCart();
+            }
+
+            // Event listeners
+            cartButton.addEventListener('click', () => {
+                cartModal.classList.remove('hidden');
+                setTimeout(() => {
+                    cartModal.classList.remove('opacity-0', 'scale-95');
+                }, 10);
+                renderCartItems();
+            });
+
+            closeModalButton.addEventListener('click', () => {
+                cartModal.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    cartModal.classList.add('hidden');
+                }, 300);
+            });
+
+            // Close modal when clicking outside of it
+            cartModal.addEventListener('click', (e) => {
+                if (e.target === cartModal) {
+                    cartModal.classList.add('opacity-0', 'scale-95');
+                    setTimeout(() => {
+                        cartModal.classList.add('hidden');
+                    }, 300);
+                }
+            });
+
+            checkoutButton.addEventListener('click', () => {
+                if (cart.length > 0) {
+                    showMessage('Terima kasih telah berbelanja!', 'success');
+                    cart = [];
+                    updateCart();
+                    cartModal.classList.add('opacity-0', 'scale-95');
+                    setTimeout(() => {
+                        cartModal.classList.add('hidden');
+                    }, 300);
+                } else {
+                    showMessage('Keranjang Anda kosong!', 'error');
+                }
+            });
+
+            // Initial render
+            renderProducts();
+            updateCartCount();
+        });
+    </script>
+
+</body>
+</html>
